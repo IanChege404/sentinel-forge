@@ -1,7 +1,8 @@
 import type { AgentState } from "@/lib/types";
 import { cn } from "@/lib/utils";
-import { CheckCircle, Loader2 } from "lucide-react";
+import { CheckCircle, Loader2, Radar, ShieldAlert, Bot, Wrench, FileText } from "lucide-react";
 import { Badge } from "../ui/badge";
+import { Progress } from "../ui/progress";
 
 interface AgentCardProps {
   agent: AgentState;
@@ -16,8 +17,17 @@ const agentColorMap = {
   report_agent: 'var(--agent-report)',
 };
 
+const agentIconMap = {
+  scout: Radar,
+  threat_modeler: ShieldAlert,
+  exploit_chainer: Bot,
+  patch_agent: Wrench,
+  report_agent: FileText,
+};
+
 export function AgentCard({ agent, index }: AgentCardProps) {
   const agentColor = agentColorMap[agent.id];
+  const AgentIcon = agentIconMap[agent.id];
   const glowColor = `hsla(${agentColor.replace(')', ', 0.4)').replace('hsl(', '')}`;
   const glowColorTransparent = `hsla(${agentColor.replace(')', ', 0)').replace('hsl(', '')}`;
   
@@ -28,7 +38,7 @@ export function AgentCard({ agent, index }: AgentCardProps) {
   return (
     <div
       className={cn(
-        "w-full md:w-48 h-32 p-4 rounded-xl border border-border-strong bg-surface flex flex-col justify-between transition-all duration-300",
+        "w-full md:w-48 h-36 p-4 rounded-xl border border-border-strong bg-surface flex flex-col justify-between transition-all duration-300",
         isIdle && "opacity-50",
         isActive && "border-primary/50 shadow-lg animate-pulse-border",
         isComplete && "border-primary/20"
@@ -40,7 +50,8 @@ export function AgentCard({ agent, index }: AgentCardProps) {
       } as React.CSSProperties}
     >
       <div className="flex items-center justify-between">
-        <div className="flex items-baseline gap-2">
+        <div className="flex items-center gap-2">
+            <AgentIcon className="w-4 h-4 text-text-tertiary" />
             <span className="font-mono text-xs text-text-tertiary">0{index + 1}</span>
             <h3 className="font-headline font-semibold text-text-primary">{agent.name}</h3>
         </div>
@@ -58,6 +69,10 @@ export function AgentCard({ agent, index }: AgentCardProps) {
             agent.model
           }
         </Badge>
+        <Progress
+          value={isComplete ? 100 : isActive ? 66 : 0}
+          className="mt-1 h-1 bg-inset"
+        />
       </div>
     </div>
   );

@@ -52,12 +52,12 @@ function Breadcrumb() {
 export function TopBar() {
   const { toggleSidebar } = useSidebar();
   return (
-    <header className="sticky top-0 z-30 flex h-14 items-center gap-4 border-b border-border-subtle bg-surface/80 px-4 backdrop-blur-sm sm:px-6">
+    <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-border-subtle bg-surface/80 px-4 backdrop-blur-sm sm:gap-4 sm:px-6">
       <Button
         variant="ghost"
         size="icon"
         onClick={toggleSidebar}
-        className="md:hidden"
+        className="h-11 w-11 md:hidden"
       >
         <PanelLeft className="h-5 w-5" />
         <span className="sr-only">Toggle Sidebar</span>
@@ -69,7 +69,7 @@ export function TopBar() {
 
       <div className="flex-1" />
 
-      <div className="relative ml-auto flex-1 md:grow-0">
+      <div className="relative ml-auto hidden flex-1 sm:block md:grow-0">
         <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-text-tertiary" />
         <Input
           type="search"
@@ -77,7 +77,7 @@ export function TopBar() {
           className="w-full rounded-lg bg-inset pl-8 md:w-[200px] lg:w-[320px] border-border-strong focus:border-primary"
         />
       </div>
-      <Button variant="ghost" size="icon" className="rounded-full">
+      <Button variant="ghost" size="icon" className="h-11 w-11 rounded-full">
         <Bell className="h-5 w-5 text-text-secondary" />
         <span className="sr-only">Toggle notifications</span>
       </Button>

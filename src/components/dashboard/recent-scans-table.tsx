@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import {
   Table,
@@ -35,9 +36,11 @@ import {
   DropdownMenuTrigger,
 } from "../ui/dropdown-menu";
 import { Skeleton } from "../ui/skeleton";
+import { cn } from "@/lib/utils";
 
 export function RecentScansTable() {
   const [isClient, setIsClient] = useState(false);
+  const router = useRouter();
 
   useEffect(() => {
     setIsClient(true);
@@ -52,7 +55,7 @@ export function RecentScansTable() {
             Recent Scans
           </CardTitle>
           <Button asChild variant="ghost" className="text-primary">
-            <Link href="/scans">View all</Link>
+            <Link href="/scan/scan_dem_001/results">View all</Link>
           </Button>
         </div>
         <CardDescription>
@@ -61,7 +64,7 @@ export function RecentScansTable() {
       </CardHeader>
       <CardContent>
         {!isClient ? <Skeleton className="h-48 w-full"/> : (
-        <Table>
+        <Table className="table-fixed md:table-auto">
           <TableHeader>
             <TableRow className="border-border-subtle">
               <TableHead>Repository</TableHead>
@@ -71,14 +74,33 @@ export function RecentScansTable() {
               <TableHead className="text-center hidden md:table-cell">Medium</TableHead>
               <TableHead className="hidden md:table-cell">Duration</TableHead>
               <TableHead>Date</TableHead>
-              <TableHead className="text-right">Actions</TableHead>
+                <TableHead className="text-right hidden md:table-cell">Actions</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {MOCK_RECENT_SCANS.map((scan) => (
-              <TableRow key={scan.id} className="border-border-subtle hover:bg-elevated">
+              <TableRow
+                key={scan.id}
+                className={cn(
+                  "border-border-subtle transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60",
+                  scan.status === "complete" && "cursor-pointer hover:bg-elevated focus-within:bg-elevated"
+                )}
+                tabIndex={scan.status === "complete" ? 0 : -1}
+                role={scan.status === "complete" ? "button" : undefined}
+                onClick={() => {
+                  if (scan.status === "complete") {
+                    router.push(`/scan/${scan.id}/results`);
+                  }
+                }}
+                onKeyDown={(event) => {
+                  if (scan.status === "complete" && (event.key === "Enter" || event.key === " ")) {
+                    event.preventDefault();
+                    router.push(`/scan/${scan.id}/results`);
+                  }
+                }}
+              >
                 <TableCell className="font-medium text-text-primary">
-                  <Link href={`/scan/${scan.id}/results`} className="hover:text-primary transition-colors">
+                  <Link href={`/scan/${scan.id}/results`} className="block max-w-[160px] truncate transition-colors hover:text-primary sm:max-w-none">
                     {scan.repo_name}
                   </Link>
                 </TableCell>
@@ -97,10 +119,10 @@ export function RecentScansTable() {
                 <TableCell className="text-text-secondary hidden md:table-cell">
                   {scan.duration_seconds ? `${Math.floor(scan.duration_seconds / 60)}m ${scan.duration_seconds % 60}s` : "-"}
                 </TableCell>
-                <TableCell className="text-text-secondary">
+                <TableCell className="max-w-[120px] truncate text-text-secondary sm:max-w-none">
                   {scan.completed_at ? `${formatDistanceToNow(new Date(scan.completed_at))} ago` : "-"}
                 </TableCell>
-                <TableCell className="text-right">
+                <TableCell className="text-right hidden md:table-cell">
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                       <Button variant="ghost" size="icon">

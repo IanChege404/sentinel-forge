@@ -32,18 +32,18 @@ export function LiveLogStream({ logs }: LiveLogStreamProps) {
 
   return (
     <div className="h-full bg-inset rounded-lg p-4 font-mono text-xs text-text-secondary relative">
-       <div className="absolute top-4 right-4 text-xs text-text-tertiary">{logs.length} events</div>
+       <div className="absolute right-4 top-4 text-xs text-text-tertiary">{logs.length} events</div>
        <ScrollArea className="h-full w-full" ref={scrollAreaRef}>
         <div className="space-y-2 pr-4">
             {logs.map((log, index) => {
               const isCritical = log.message.toLowerCase().includes('critical');
               return (
-                <div key={index} className="flex items-start gap-3 animate-in fade-in duration-500">
-                    <span className="text-text-tertiary">{log.timestamp}</span>
-                    <Badge variant="outline" className={cn("capitalize w-28 text-center justify-center", agentColorMap[log.agentId])}>
+                <div key={index} className="flex flex-wrap items-start gap-2 md:flex-nowrap md:gap-3 animate-in fade-in duration-500">
+                    <span className="shrink-0 text-text-tertiary">{log.timestamp}</span>
+                    <Badge variant="outline" className={cn("capitalize shrink-0 text-center justify-center", agentColorMap[log.agentId])}>
                         {log.agentId.replace('_', ' ')}
                     </Badge>
-                    <p className={cn("flex-1 text-text-primary whitespace-pre-wrap", isCritical && "text-critical")}>{log.message}</p>
+                    <p className={cn("min-w-0 flex-1 text-text-primary whitespace-pre-wrap break-words", isCritical && "text-critical")}>{log.message}</p>
                 </div>
               );
             })}

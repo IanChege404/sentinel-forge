@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense } from "react";
+import { Suspense, use } from "react";
 import { useSearchParams } from "next/navigation";
 import { AgentPipeline } from "@/components/scan/agent-pipeline";
 import { LiveLogStream } from "@/components/scan/live-log-stream";
@@ -17,9 +17,9 @@ function LiveScanPageContent({ scanId }: { scanId: string }) {
   return (
     <div className="flex flex-col h-full">
       <div className="p-4 md:p-8 space-y-2">
-        <div className="flex items-center gap-2 text-text-secondary font-mono text-sm">
-          <GitBranch className="w-4 h-4" />
-          <span>{repoUrl}</span>
+        <div className="flex min-w-0 items-center gap-2 font-mono text-sm text-text-secondary">
+          <GitBranch className="h-4 w-4 shrink-0" />
+          <span className="truncate" title={repoUrl}>{repoUrl}</span>
         </div>
         <h1 className="text-3xl font-headline font-bold tracking-tight text-text-primary">
           SentinelForge is Scanning...
@@ -37,7 +37,7 @@ function LiveScanPageContent({ scanId }: { scanId: string }) {
 
       {isComplete && (
         <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center">
-          <div className="flex flex-col items-center gap-4 text-white">
+          <div className="flex flex-col items-center gap-4 px-6 text-center text-white">
             <CheckCircle className="w-16 h-16 text-primary" />
             <h2 className="text-2xl font-bold">Scan Complete</h2>
             <p className="text-lg">Redirecting to results...</p>
@@ -50,10 +50,12 @@ function LiveScanPageContent({ scanId }: { scanId: string }) {
 }
 
 
-export default function LiveScanPage({ params }: { params: { id: string } }) {
+export default function LiveScanPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = use(params);
+
   return (
     <Suspense fallback={<div>Loading...</div>}>
-      <LiveScanPageContent scanId={params.id} />
+      <LiveScanPageContent scanId={id} />
     </Suspense>
   )
 }

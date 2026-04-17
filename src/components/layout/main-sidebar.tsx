@@ -96,7 +96,7 @@ export function MainSidebar() {
           <SidebarSeparator className="my-1"/>
           <SidebarMenuItem>
              <SidebarMenuButton asChild tooltip="User Profile" size="lg">
-                <Link href="/settings">
+              <Link href="/profile">
                     <User className="group-data-[collapsible=icon]:hidden"/>
                     <div className="flex items-center gap-3">
                         <div className="relative">

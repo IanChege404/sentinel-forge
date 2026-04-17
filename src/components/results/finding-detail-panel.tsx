@@ -1,3 +1,5 @@
+"use client";
+
 import type { Finding } from "@/lib/types";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "../ui/card";
@@ -15,7 +17,7 @@ interface FindingDetailPanelProps {
 export function FindingDetailPanel({ finding }: FindingDetailPanelProps) {
   return (
     <ScrollArea className="h-full bg-surface">
-      <div className="p-6">
+      <div className="p-4 sm:p-6">
         <CardHeader className="px-0 pt-0">
           <div className="flex justify-between items-start mb-2">
             <SeverityBadge severity={finding.severity} />
@@ -28,12 +30,14 @@ export function FindingDetailPanel({ finding }: FindingDetailPanelProps) {
         </CardHeader>
         
         <Tabs defaultValue="overview" className="w-full mt-4">
-          <TabsList>
-            <TabsTrigger value="overview">Overview</TabsTrigger>
-            <TabsTrigger value="exploit">Exploit Chain</TabsTrigger>
-            <TabsTrigger value="patch">Patch</TabsTrigger>
-            <TabsTrigger value="references">References</TabsTrigger>
-          </TabsList>
+          <div className="overflow-x-auto pb-1">
+            <TabsList className="w-max min-w-full sm:w-auto">
+              <TabsTrigger value="overview">Overview</TabsTrigger>
+              <TabsTrigger value="exploit">Exploit Chain</TabsTrigger>
+              <TabsTrigger value="patch">Patch</TabsTrigger>
+              <TabsTrigger value="references">References</TabsTrigger>
+            </TabsList>
+          </div>
           
           <TabsContent value="overview" className="mt-6">
             <div className="space-y-6">
@@ -49,10 +53,10 @@ export function FindingDetailPanel({ finding }: FindingDetailPanelProps) {
                     <CardHeader>
                         <CardTitle className="text-lg font-semibold">Details</CardTitle>
                     </CardHeader>
-                    <CardContent className="grid grid-cols-2 gap-4 text-sm">
+                    <CardContent className="grid grid-cols-1 gap-4 text-sm sm:grid-cols-2">
                         <div>
                             <p className="text-text-tertiary">File Path</p>
-                            <p className="font-mono text-text-primary">{finding.file_path}:{finding.line_number}</p>
+                        <p className="font-mono text-text-primary break-all">{finding.file_path}:{finding.line_number}</p>
                         </div>
                         <div>
                             <p className="text-text-tertiary">Agent Confidence</p>
@@ -66,9 +70,9 @@ export function FindingDetailPanel({ finding }: FindingDetailPanelProps) {
                             <p className="text-text-tertiary">CWE ID</p>
                             <p className="font-mono text-text-primary">{finding.cwe_id}</p>
                         </div>
-                        <div className="col-span-2">
+                        <div className="sm:col-span-2">
                             <p className="text-text-tertiary">CVSS Vector</p>
-                            <p className="font-mono text-text-primary text-xs">{finding.cvss_vector}</p>
+                          <p className="font-mono text-text-primary text-xs break-all">{finding.cvss_vector}</p>
                         </div>
                     </CardContent>
                 </Card>
@@ -93,9 +97,9 @@ export function FindingDetailPanel({ finding }: FindingDetailPanelProps) {
                         <ul className="space-y-3">
                             {finding.references.map((ref, i) => (
                                 <li key={i}>
-                                    <a href={ref} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-primary hover:underline hover:bg-primary/10 p-1 rounded-md transition-colors font-mono text-sm">
-                                        <Link2 className="w-4 h-4"/>
-                                        {ref}
+                                <a href={ref} target="_blank" rel="noopener noreferrer" className="flex items-start gap-2 break-all text-primary hover:underline hover:bg-primary/10 p-1 rounded-md transition-colors font-mono text-sm">
+                                  <Link2 className="w-4 h-4 shrink-0 mt-0.5"/>
+                                  <span>{ref}</span>
                                     </a>
                                 </li>
                             ))}

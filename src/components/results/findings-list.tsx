@@ -10,12 +10,12 @@ import { getSeverityClass } from "@/lib/utils";
 interface FindingsListProps {
   findings: Finding[];
   selectedFindingId?: string;
+  onSelectFinding: (findingId: string) => void;
 }
 
-const severityOrder = ["CRITICAL", "HIGH", "MEDIUM", "LOW"];
-const severityFilters = ["All", ...severityOrder] as const;
+const severityFilters = ["All", "CRITICAL", "HIGH", "MEDIUM"] as const;
 
-export function FindingsList({ findings, selectedFindingId }: FindingsListProps) {
+export function FindingsList({ findings, selectedFindingId, onSelectFinding }: FindingsListProps) {
   const [filter, setFilter] = useState<typeof severityFilters[number]>("All");
   
   const filteredFindings = findings
@@ -29,7 +29,7 @@ export function FindingsList({ findings, selectedFindingId }: FindingsListProps)
           {filteredFindings.length} Findings
         </h2>
         <Tabs value={filter} onValueChange={(value) => setFilter(value as any)} className="w-full">
-            <TabsList className="grid w-full grid-cols-5 bg-inset">
+          <TabsList className="grid w-full grid-cols-4 bg-inset">
                 {severityFilters.map(sev => (
                     <TabsTrigger key={sev} value={sev} className="text-xs data-[state=active]:shadow-none data-[state=active]:bg-elevated">
                         {sev}
@@ -45,6 +45,7 @@ export function FindingsList({ findings, selectedFindingId }: FindingsListProps)
               key={finding.id}
               finding={finding}
               isSelected={finding.id === selectedFindingId}
+              onSelect={onSelectFinding}
             />
           ))}
         </div>

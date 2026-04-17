@@ -49,14 +49,15 @@ export function NewScanForm() {
               className="w-full font-mono !pl-10 h-12 text-base bg-inset border-border-strong focus:border-primary"
             />
           </div>
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-            <div className="flex items-center gap-4 text-sm text-text-secondary">
-                <Button variant="outline" type="button" className="border-border-strong hover:bg-elevated hover:border-primary">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex w-full flex-col gap-3 text-sm text-text-secondary sm:w-auto sm:flex-row sm:items-center sm:gap-4">
+                <Button variant="outline" type="button" className="w-full border-border-strong hover:border-primary hover:bg-elevated sm:w-auto">
                     <FileUp className="mr-2 h-4 w-4"/>
                     Upload a file
                 </Button>
-                <div
-                  className="flex items-center gap-2 cursor-pointer"
+                <button
+                  type="button"
+                  className="flex min-h-11 items-center gap-2 rounded-md px-2 py-1 transition-colors hover:bg-elevated focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"
                   onClick={() => {
                     toast({
                       variant: "info",
@@ -67,12 +68,12 @@ export function NewScanForm() {
                 >
                     <ToggleLeft className="w-5 h-5"/>
                     <span>Smart Contract Mode</span>
-                </div>
+                </button>
             </div>
             <Button
               type="submit"
               disabled={!repoUrl || isLoading}
-              className="w-full sm:w-auto bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-base px-8 py-6"
+              className="w-full bg-primary px-8 py-6 text-base font-semibold text-primary-foreground hover:bg-primary/90 sm:w-auto"
             >
               {isLoading ? "Initiating..." : "Run Scan"}
             </Button>

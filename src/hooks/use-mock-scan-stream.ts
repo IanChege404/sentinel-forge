@@ -18,7 +18,13 @@ const AGENT_DEFS: Pick<AgentState, "id" | "name" | "model">[] = [
   { id: "report_agent", name: "Report Agent", model: "Llama 3.1 70B" },
 ];
 
-const MOCK_EVENTS = [
+type AgentEvent =
+  | { time: number; type: "agent_started"; agentId: AgentState["id"] }
+  | { time: number; type: "agent_log"; agentId: AgentState["id"]; message: string }
+  | { time: number; type: "agent_complete"; agentId: AgentState["id"] }
+  | { time: number; type: "scan_complete" };
+
+const MOCK_EVENTS: AgentEvent[] = [
   { time: 0, type: "agent_started", agentId: "scout" },
   { time: 1000, type: "agent_log", agentId: "scout", message: "Initializing scan..." },
   { time: 2500, type: "agent_log", agentId: "scout", message: "Cloned repo in 1.2s — 847 files, 124k lines" },
@@ -51,19 +57,36 @@ const MOCK_EVENTS = [
 
 export const useMockScanStream = (scanId: string) => {
   const router = useRouter();
-  const [agents, setAgents] = useState<AgentState[]>(
+  const buildInitialAgents = (): AgentState[] =>
     AGENT_DEFS.map((def) => ({
       ...def,
-      status: "idle",
-    }))
-  );
+      status: "idle" as const,
+    }));
+
+  const [agents, setAgents] = useState<AgentState[]>(buildInitialAgents());
   const [logs, setLogs] = useState<LogEntry[]>([]);
   const [progress, setProgress] = useState(0);
   const [isComplete, setIsComplete] = useState(false);
 
   useEffect(() => {
+    setAgents(buildInitialAgents());
+    setLogs([]);
+    setProgress(0);
+    setIsComplete(false);
+
     const timeouts: NodeJS.Timeout[] = [];
     const startTime = Date.now();
+    const totalDuration = MOCK_EVENTS[MOCK_EVENTS.length - 1].time;
+    let redirectTimeout: NodeJS.Timeout | undefined;
+
+    const progressInterval = setInterval(() => {
+      const elapsed = Date.now() - startTime;
+      setProgress(Math.min(100, (elapsed / totalDuration) * 100));
+    }, 100);
+
+    const appendLog = (entry: LogEntry) => {
+      setLogs((prev) => [...prev, entry]);
+    };
 
     MOCK_EVENTS.forEach((event) => {
       const timeout = setTimeout(() => {
@@ -72,43 +95,49 @@ export const useMockScanStream = (scanId: string) => {
 
         setAgents((prevAgents) => {
           const newAgents = [...prevAgents];
-          const agentIndex = newAgents.findIndex((a) => a.id === event.agentId);
+          if (event.type !== "scan_complete") {
+            const agentIndex = newAgents.findIndex((a) => a.id === event.agentId);
 
-          if (agentIndex !== -1) {
-             if (event.type === 'agent_started') {
+            if (agentIndex !== -1) {
+              if (event.type === 'agent_started') {
                 newAgents[agentIndex] = {
-                    ...newAgents[agentIndex],
-                    status: 'active',
-                    started_at: now.toISOString(),
+                  ...newAgents[agentIndex],
+                  status: 'active',
+                  started_at: now.toISOString(),
                 };
-             }
-             if (event.type === 'agent_log' && 'message' in event) {
+              }
+              if (event.type === 'agent_log') {
                 newAgents[agentIndex].current_action = event.message;
-             }
-             if (event.type === 'agent_complete') {
+              }
+              if (event.type === 'agent_complete') {
                 newAgents[agentIndex] = {
-                    ...newAgents[agentIndex],
-                    status: 'complete',
-                    completed_at: now.toISOString(),
-                    current_action: 'Completed'
+                  ...newAgents[agentIndex],
+                  status: 'complete',
+                  completed_at: now.toISOString(),
+                  current_action: 'Completed'
                 };
-             }
+              }
+            }
           }
           return newAgents;
         });
 
         if (event.type === 'agent_log') {
-            setLogs((prev) => [...prev, { ...event, timestamp }]);
+            appendLog({
+              timestamp,
+              agentId: event.agentId,
+              message: event.message,
+            });
         }
 
         if (event.type === 'scan_complete') {
             setIsComplete(true);
-            setTimeout(() => {
+          redirectTimeout = setTimeout(() => {
                 router.push(`/scan/${scanId}/results`);
             }, 1500);
         }
 
-        setProgress((event.time / MOCK_EVENTS[MOCK_EVENTS.length - 1].time) * 100);
+        setProgress((event.time / totalDuration) * 100);
 
       }, event.time);
       timeouts.push(timeout);
@@ -116,6 +145,8 @@ export const useMockScanStream = (scanId: string) => {
 
     return () => {
       timeouts.forEach(clearTimeout);
+      if (redirectTimeout) clearTimeout(redirectTimeout);
+      clearInterval(progressInterval);
     };
   }, [scanId, router]);
 

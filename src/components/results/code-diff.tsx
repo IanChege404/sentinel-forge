@@ -115,12 +115,12 @@ export function CodeDiff({ patch }: CodeDiffProps) {
             </CardContent>
         </Card>
         
-        <div className="flex gap-4">
-            <Button className="bg-primary hover:bg-primary/90 text-primary-foreground" onClick={handleCopyPatch}>
+        <div className="flex flex-col gap-3 sm:flex-row sm:gap-4">
+          <Button className="w-full bg-primary text-primary-foreground hover:bg-primary/90 sm:w-auto" onClick={handleCopyPatch}>
                 <Copy className="mr-2 h-4 w-4"/>
                 Copy Full Patch
             </Button>
-             <Button variant="outline" className="border-border-strong" onClick={handleOpenPR}>
+           <Button variant="outline" className="w-full border-border-strong sm:w-auto" onClick={handleOpenPR}>
                 Create Pull Request
             </Button>
         </div>

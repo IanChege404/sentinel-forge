@@ -7,7 +7,7 @@
  * - GenerateAISummarizedSecurityReportOutput - The output type for the generated executive report.
  */
 
-import { ai } from '@/ai/genkit';
+import { ai } from '../genkit';
 import { z } from 'genkit';
 
 const ExploitStepSchema = z.object({
@@ -113,17 +113,18 @@ Scan Duration: {{scanSummary.duration_seconds}} seconds
 {{/each}}
 
 Using the information above, generate a comprehensive executive security report in JSON format.
-The report MUST adhere strictly to the `GenerateAISummarizedSecurityReportOutputSchema` structure.
+The report MUST adhere strictly to the GenerateAISummarizedSecurityReportOutputSchema structure.
 Pay close attention to providing:
-1.  A professional `reportTitle`.
-2.  A clear `executiveSummary` that captures the essence of the scan and overall risk.
-3.  An `overallRiskAssessment` (CRITICAL, HIGH, MEDIUM, LOW, INFORMATIONAL) based on the most severe findings.
-4.  An array of `keyFindingsOverview`, selecting 3-5 most impactful findings (especially CRITICAL and HIGH ones), summarizing their title, severity, CVSS score, and a brief description.
-5.  `cvssScoreDistribution` including counts for each severity level and an `averageCvss` score.
-6.  A `remediationPriorities` list providing general, high-level advice on how to address the identified issues.
-7.  `nextSteps` for the engineering team.
+1.  A professional report title.
+2.  A clear executive summary that captures the essence of the scan and overall risk.
+3.  An overallRiskAssessment (CRITICAL, HIGH, MEDIUM, LOW, INFORMATIONAL) based on the most severe findings.
+4.  An array of key findings overview items, selecting 3-5 most impactful findings (especially CRITICAL and HIGH ones), summarizing their title, severity, CVSS score, and a brief description.
+5.  A CVSS score distribution including counts for each severity level and an average CVSS score.
+6.  A remediation priorities list providing general, high-level advice on how to address the identified issues.
+7.  Next steps for the engineering team.
 
-Your report should directly reflect the provided data, not invent new vulnerabilities or details.`,
+Your report should directly reflect the provided data, not invent new vulnerabilities or details.
+`,
 });
 
 const generateAISummarizedSecurityReportFlow = ai.defineFlow(
@@ -132,7 +133,7 @@ const generateAISummarizedSecurityReportFlow = ai.defineFlow(
     inputSchema: GenerateAISummarizedSecurityReportInputSchema,
     outputSchema: GenerateAISummarizedSecurityReportOutputSchema,
   },
-  async (input) => {
+  async (input: GenerateAISummarizedSecurityReportInput) => {
     const { output } = await generateAISummarizedSecurityReportPrompt(input);
     return output!;
   }

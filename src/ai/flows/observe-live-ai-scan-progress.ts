@@ -10,7 +10,6 @@
 
 import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
-import { genkit } from 'genkit';
 
 const generateIsoTimestamp = () => new Date().toISOString();
 
@@ -58,7 +57,8 @@ const FindingSchema = z.object({
   owasp: z.string(),
   title: z.string(),
   description: z.string(),
-  file_path: z.string(),\n  line_number: z.number(),
+  file_path: z.string(),
+  line_number: z.number(),
   agent_confidence: z.number(),
   exploit_chain: z.array(ExploitStepSchema),
   patch: CodeDiffSchema,
@@ -364,7 +364,7 @@ const observeLiveAIScanProgressFlow = ai.defineFlow(
 
       // Mark agent as active
       updateAgentState(agentId, { status: 'active', started_at: generateIsoTimestamp(), current_action: agentLogs[0] });
-      genkit.logger.info(`[${agent.name}] ${agentLogs[0]}`);
+      console.info(`[${agent.name}] ${agentLogs[0]}`);
 
       const timeForLogs = agentDuration / agentLogs.length; // Approximate time per log entry
       let findingsCounter = 0; // For Exploit Chainer to distribute findings
@@ -379,7 +379,7 @@ const observeLiveAIScanProgressFlow = ai.defineFlow(
           for (let f = 0; f < findingsPerInterval && findingsCounter < DEMO_FINDINGS.length; f++) {
             const finding = DEMO_FINDINGS[findingsCounter];
             await new Promise(resolve => setTimeout(resolve, timeForLogs / findingsPerInterval));
-            genkit.logger.info(`[${agent.name}] ${finding.severity}: ${finding.title} confirmed in ${finding.file_path}:${finding.line_number}`);
+            console.info(`[${agent.name}] ${finding.severity}: ${finding.title} confirmed in ${finding.file_path}:${finding.line_number}`);
             scan.findings.push(finding);
             updateAgentState(agentId, { findings_count: (scan.agents.find(a => a.id === agentId)!.findings_count || 0) + 1 });
             findingsCounter++;
@@ -392,7 +392,7 @@ const observeLiveAIScanProgressFlow = ai.defineFlow(
           for (let p = 0; p < patchesPerInterval && patchCounter < scan.findings.length; p++) {
             const findingForPatch = scan.findings[patchCounter];
             await new Promise(resolve => setTimeout(resolve, timeForLogs / patchesPerInterval));
-            genkit.logger.info(`[${agent.name}] Generated patch for finding #${patchCounter + 1} (${findingForPatch.type}) — tests passing`);
+            console.info(`[${agent.name}] Generated patch for finding #${patchCounter + 1} (${findingForPatch.type}) — tests passing`);
             patchCounter++;
           }
           updateAgentState(agentId, { findings_count: scan.findings.length });
@@ -402,7 +402,7 @@ const observeLiveAIScanProgressFlow = ai.defineFlow(
         currentSimulatedTime += timeForLogs;
 
         updateAgentState(agentId, { current_action: logMessage });
-        genkit.logger.info(`[${agent.name}] ${logMessage}`);
+        console.info(`[${agent.name}] ${logMessage}`);
       }
 
       // Ensure agent completes exactly at its designated absolute time
@@ -416,7 +416,7 @@ const observeLiveAIScanProgressFlow = ai.defineFlow(
 
       // Mark agent as complete
       updateAgentState(agentId, { status: 'complete', completed_at: generateIsoTimestamp(), current_action: `${agent.name} completed.` });
-      genkit.logger.info(`[${agent.name}] Completed in ${((Date.now() - globalStartTime) / 1000).toFixed(1)}s`);
+      console.info(`[${agent.name}] Completed in ${((Date.now() - globalStartTime) / 1000).toFixed(1)}s`);
     }
 
     // Finalize scan after all agents complete
