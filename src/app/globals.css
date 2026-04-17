@@ -1,0 +1,123 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 222.2 84% 4.9%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 222.2 84% 4.9%;
+ 
+    --popover: 0 0% 100%;
+    --popover-foreground: 222.2 84% 4.9%;
+ 
+    --primary: 222.2 47.4% 11.2%;
+    --primary-foreground: 210 40% 98%;
+ 
+    --secondary: 210 40% 96.1%;
+    --secondary-foreground: 222.2 47.4% 11.2%;
+ 
+    --muted: 210 40% 96.1%;
+    --muted-foreground: 215.4 16.3% 46.9%;
+ 
+    --accent: 210 40% 96.1%;
+    --accent-foreground: 222.2 47.4% 11.2%;
+ 
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 210 40% 98%;
+
+    --border: 214.3 31.8% 91.4%;
+    --input: 214.3 31.8% 91.4%;
+    --ring: 222.2 84% 4.9%;
+ 
+    --radius: 0.5rem;
+  }
+ 
+  .dark {
+    --background: 160 41% 7%; /* #0B1714 */
+    --foreground: 210 20% 90%; /* #e0e3e6 - Was --color-text-primary: #fafafa */
+    
+    --surface: 240 4% 7%; /* #111113 */
+    --elevated: 240 4% 9.5%; /* #18181b */
+    --overlay: 240 4% 12%; /* #1f1f23 */
+    --inset: 160 15% 6%; /* #0d0f0e - Adjusted from #0d0d0f */
+
+    --card: var(--surface);
+    --card-foreground: var(--foreground);
+
+    --popover: var(--elevated);
+    --popover-foreground: var(--foreground);
+
+    --primary: 160 84% 33%; /* #10b981 */
+    --primary-foreground: 210 40% 98%;
+
+    --secondary: 240 4% 12%;
+    --secondary-foreground: 210 20% 90%;
+    
+    --muted: var(--elevated);
+    --muted-foreground: 240 5% 65%; /* #a1a1aa - Was --color-text-secondary */
+
+    --accent: 102 78% 54%; /* #5FE62E */
+    --accent-foreground: 102 78% 10%;
+
+    --destructive: 0 72% 51%; /* #ef4444 - Was --color-critical */
+    --destructive-foreground: 210 40% 98%;
+
+    --border: 240 4% 15%; /* #27272a */
+    --border-strong: 240 4% 25%; /* #3f3f46 */
+    --border-subtle: 240 4% 11%; /* #1c1c1f */
+
+    --input: var(--inset);
+    --ring: 160 84% 43%;
+
+    --radius: 12px;
+    --radius-md: 8px;
+    --radius-sm: 4px;
+    
+    --text-primary: #fafafa;
+    --text-secondary: #a1a1aa;
+    --text-tertiary: #71717a;
+    --text-disabled: #3f3f46;
+
+    /* Semantic Colors */
+    --critical: 0 84% 60%; /* #ef4444 */
+    --high: 28 93% 54%; /* #f97316 */
+    --medium: 45 93% 47%; /* #eab308 */
+    --low: 217 91% 60%; /* #3b82f6 */
+    --info: 237 83% 66%; /* #6366f1 */
+
+    /* Agent Colors */
+    --agent-scout: 200 90% 59%; /* #38bdf8 */
+    --agent-threat: 254 90% 76%; /* #a78bfa */
+    --agent-exploit: 28 93% 54%; /* #f97316 */
+    --agent-patch: 160 84% 33%; /* #10b981 */
+    --agent-report: 350 93% 71%; /* #fb7185 */
+  }
+}
+ 
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  ::selection {
+    @apply bg-primary/20;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+}
+
+@layer base {
+  @keyframes pulse-border {
+    0%, 100% { box-shadow: 0 0 0 0px var(--glow-color-transparent); }
+    50% { box-shadow: 0 0 0 4px var(--glow-color); }
+  }
+}
